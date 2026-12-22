@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tidy House</title>
+  <style>
+    :root {
+      --bg-yellow: #f6c85f;
+      --bg-yellow-dark: #e6ae3c;
+      --teal: #57d6c6;
+      --teal-dark: #289b8d;
+      --orange: #ff9c38;
+      --orange-dark: #c96814;
+      --cream: #fff9ec;
+      --ink: #3c2a1e;
+      --muted: #7a5c46;
+      --card-shadow: 0 6px 0 #3c2a1e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-yellow);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18) 0 18px, transparent 19px),
+        radial-gradient(circle at 80% 35%, rgba(255,255,255,0.14) 0 14px, transparent 15px),
+        radial-gradient(circle at 35% 75%, rgba(255,255,255,0.15) 0 16px, transparent 17px),
+        radial-gradient(circle at 75% 85%, rgba(255,255,255,0.12) 0 20px, transparent 21px);
+      background-size: 160px 160px;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Buttons */
+    .btn-3d {
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+    }
+    .btn-teal {
+      background: linear-gradient(180deg, #7be6d9 0%, var(--teal) 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 0 #1f7d71;
+      box-shadow: 0 5px 0 var(--teal-dark), 0 8px 0 var(--ink);
+    }
+    .btn-teal:active {
+      box-shadow: 0 1px 0 var(--teal-dark), 0 3px 0 var(--ink);
+    }
+    .btn-cream {
+      background: linear-gradient(180deg, #ffffff 0%, #f9ebd0 100%);
+      color: var(--ink);
+      box-shadow: 0 4px 0 #c9a677, 0 7px 0 var(--ink);
+    }
+    .btn-cream:active {
+      box-shadow: 0 1px 0 #c9a677, 0 2px 0 var(--ink);
+    }
+    .btn-orange {
+      background: linear-gradient(180deg, #ffb661 0%, var(--orange) 100%);
+      color: #fff;
+      text-shadow: 0 1px 0 #8a4306;
+      box-shadow: 0 3px 0 var(--orange-dark), 0 5px 0 var(--ink);
+    }
+    .btn-orange:active {
+      box-shadow: 0 1px 0 var(--orange-dark), 0 2px 0 var(--ink);
+    }
+
+    /* Logo Badge */
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatLogo 2.8s ease-in-out infinite;
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .logo-sticker {
+      background: #ffffff;
+      border: 5px solid var(--ink);
+      border-radius: 34px;
+      padding: 18px 28px 14px;
+      box-shadow: 0 10px 0 rgba(60,42,30,0.25);
+      text-align: center;
+      position: relative;
+    }
+    .logo-title {
+      font-size: 46px;
+      line-height: 0.96;
+      font-weight: 900;
+      color: #62dfd0;
+      -webkit-text-stroke: 2.5px #1f5c53;
+      text-shadow: 0 4px 0 #1f5c53;
+      letter-spacing: 1px;
+    }
+    .logo-bear {
+      position: absolute;
+      right: -18px;
+      top: -22px;
+      font-size: 44px;
+      filter: drop-shadow(0 3px 0 var(--ink));
+    }
+    .logo-star {
+      position: absolute;
+      left: -16px;
+      bottom: 14px;
+      font-size: 32px;
+      filter: drop-shadow(0 2px 0 var(--ink));
+    }
+    .logo-bar {
+      width: 140px;
+      height: 12px;
+      background: var(--bg-yellow);
+      border: 3px solid var(--ink);
+      border-radius: 99px;
+      margin: 10px auto 0;
+    }
+
+    /* Splash Loading Bar */
+    .loading-track {
+      width: 220px;
+      height: 18px;
+      background: #234743;
+      border: 3px solid var(--ink);
+      border-radius: 99px;
+      margin-top: 34px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .loading-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #57d6c6, #9bf6e9);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Home Screen */
+    .home-topbar {
+      position: absolute;
+      top: calc(env(safe-area-inset-top) + 12px);
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .gear-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      font-size: 24px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .gear-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+    .lives-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(90, 62, 34, 0.55);
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      padding: 5px 14px 5px 8px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      position: relative;
+    }
+    .heart-badge {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .heart-badge span {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      top: 9px;
+    }
+    .life-plus {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #52d152;
+      border: 2px solid var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .home-bottom {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom) + 26px);
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .home-actions {
+      width: 100%;
+      max-width: 400px;
+      display: grid;
+      grid-template-columns: 82px 1fr 82px;
+      gap: 12px;
+      align-items: end;
+    }
+    .side-nav-btn {
+      position: relative;
+      height: 76px;
+      flex-direction: column;
+      font-size: 12px;
+      padding: 6px;
+    }
+    .side-nav-btn .ico { font-size: 28px; line-height: 1; }
+    .new-tag {
+      position: absolute;
+      top: -26px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--orange-dark);
+    }
+    .red-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ff4c4c;
+      border: 2.5px solid var(--ink);
+    }
+    .play-big {
+      height: 72px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+    .level-label {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink);
+    }
+
+    /* Gameplay Screen */
+    #screen-game {
+      padding: 0;
+      justify-content: flex-start;
+      background: #f3dfb9;
+    }
+    .game-hud {
+      width: 100%;
+      background: linear-gradient(180deg, #f8d070 0%, #f1be53 100%);
+      border-bottom: 4px solid var(--ink);
+      padding: calc(env(safe-area-inset-top) + 8px) 10px 10px;
+      z-index: 20;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .hud-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .room-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink), 1px 1px 0 var(--ink), -1px -1px 0 var(--ink);
+    }
+
+    /* Bins */
+    .bins-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bin-card {
+      position: relative;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 18px 4px 6px;
+      text-align: center;
+      box-shadow: inset 0 -4px 0 #e6d5b8, 0 3px 0 rgba(0,0,0,0.15);
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .bin-card.locked {
+      background: #2f2a27;
+      color: #fff;
+      justify-content: center;
+      padding-top: 8px;
+      cursor: pointer;
+    }
+    .bin-icons {
+      position: absolute;
+      top: -15px;
+      font-size: 20px;
+      letter-spacing: -2px;
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2));
+      white-space: nowrap;
+    }
+    .bin-fill-btn {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      border: 2px solid var(--ink);
+      background: var(--orange);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .bin-name {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .bin-count {
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--teal);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 1px 8px;
+      margin-top: 2px;
+    }
+    .bin-card.complete {
+      background: #d8f8ee;
+      border-color: #1f7d71;
+    }
+    .ad-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #2f2a27;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    /* Holding Tray */
+    .tray-wrap {
+      background: #b59d84;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .tray-slot {
+      aspect-ratio: 1;
+      background: #fff9e8;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      position: relative;
+    }
+    .tray-slot.locked {
+      background: #383330;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Play Canvas Area */
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+      background: #ebd3a2;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .pan-hint {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(60, 42, 30, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 99px;
+      pointer-events: none;
+    }
+    .zoom-controls {
+      position: absolute;
+      right: 10px;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      display: flex;
+      gap: 6px;
+    }
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: #fff9ec;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--ink);
+      cursor: pointer;
+    }
+
+    /* Flying Clone Animation */
+    .fly-item {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      font-size: 38px;
+      transform: translate(-50%, -50%);
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 5px 4px rgba(0,0,0,0.3));
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 22, 12, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .modal-header {
+      background: linear-gradient(180deg, #ffca5d 0%, #f5b43b 100%);
+      border-bottom: 3px solid var(--ink);
+      padding: 14px 16px;
+      position: relative;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink), 1px 0 0 var(--ink), -1px 0 0 var(--ink);
+    }
+    .modal-close {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink);
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 20px 18px 22px;
+    }
+    .modal-text {
+      font-size: 18px;
+      font-weight: 800;
+      color: #6b523d;
+      margin: 0 0 18px;
+      line-height: 1.35;
+    }
+    .list-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .level-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .album-card {
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+    .toggle-pill {
+      padding: 4px 12px;
+      border-radius: 99px;
+      border: 2px solid var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      background: #e2e2e2;
+    }
+    .toggle-pill.on {
+      background: var(--teal);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="screen-splash" class="screen active">
+    <div class="logo-wrap">
+      <div class="logo-sticker">
+        <div class="logo-bear">🧸</div>
+        <div class="logo-star">⭐</div>
+        <div class="logo-title">Tidy<br>House</div>
+        <div class="logo-bar"></div>
+      </div>
+    </div>
+    <div class="loading-track">
+      <div id="loadingFill" class="loading-fill"></div>
+    </div>
+  </div>
+
+  <!-- 2. HOME SCREEN -->
+  <div id="screen-home" class="screen">
+    <div class="home-topbar">
+      <button class="gear-btn" onclick="openSettings()">⚙️</button>
+      <div class="lives-pill">
+        <div class="heart-badge">❤️<span id="homeLivesText">5</span></div>
+        <span id="homeLivesTimer">FULL</span>
+        <button class="life-plus" onclick="addLife()">+</button>
+      </div>
+    </div>
+
+    <div class="logo-wrap">
+      <div class="logo-sticker">
+        <div class="logo-bear">🧸</div>
+        <div class="logo-star">⭐</div>
+        <div class="logo-title">Tidy<br>House</div>
+        <div class="logo-bar"></div>
+      </div>
+    </div>
+
+    <div class="home-bottom">
+      <div class="home-actions">
+        <button class="btn-3d btn-cream side-nav-btn" onclick="openLevelList()">
+          <span class="new-tag">New!</span>
+          <span class="ico">📋</span>
+          <span>Level List</span>
+        </button>
+
+        <button class="btn-3d btn-teal play-big" onclick="startCurrentLevel()">
+          Play
+        </button>
+
+        <button class="btn-3d btn-cream side-nav-btn" onclick="openAlbum()">
+          <span id="albumDot" class="red-dot"></span>
+          <span class="ico">🖼️</span>
+          <span>Album</span>
+        </button>
+      </div>
+      <div id="homeLevelLabel" class="level-label">Level 1</div>
+    </div>
+  </div>
+
+  <!-- 3. GAMEPLAY SCREEN -->
+  <div id="screen-game" class="screen">
+    <div class="game-hud">
+      <div class="hud-row-top">
+        <button class="gear-btn" style="width:42px;height:42px;font-size:20px" onclick="openSettings(true)">⚙️</button>
+        <div id="roomTitle" class="room-title">School Cafeteria</div>
+      </div>
+
+      <div id="binsRow" class="bins-row"></div>
+      <div id="trayWrap" class="tray-wrap"></div>
+    </div>
+
+    <div id="canvasStage" class="canvas-stage">
+      <canvas id="gameCanvas"></canvas>
+      <div class="pan-hint">Drag to explore • Tap items to sort</div>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="adjustZoom(-0.15)">−</button>
+        <button class="zoom-btn" onclick="adjustZoom(0.15)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-continue" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        Hint
+        <button class="modal-close" onclick="closeModal('modal-continue'); showScreen('screen-home');">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="continueText" class="modal-text">Progress saved for Level 1.<br>Continue playing?</p>
+        <button class="btn-3d btn-teal" style="width:100%;height:54px;font-size:22px" onclick="closeModal('modal-continue'); startCurrentLevel();">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        Settings
+        <button class="modal-close" onclick="closeModal('modal-settings')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Sound Effects (SFX)</span>
+          <button id="toggleSfx" class="toggle-pill on" onclick="toggleSfx()">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Vibration</span>
+          <button id="toggleVibe" class="toggle-pill on" onclick="toggleVibe()">ON</button>
+        </div>
+        <div id="gameOnlySettings" style="display:none;margin-top:12px;gap:10px;flex-direction:column;">
+          <button class="btn-3d btn-orange" style="width:100%;height:46px;font-size:17px" onclick="closeModal('modal-settings'); restartLevel();">↻ Restart Level</button>
+          <button class="btn-3d btn-cream" style="width:100%;height:46px;font-size:17px" onclick="closeModal('modal-settings'); showScreen('screen-home');">🏠 Home Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-levels" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        Level List
+        <button class="modal-close" onclick="closeModal('modal-levels')">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="levelListContainer" class="list-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-album" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        Room Album
+        <button class="modal-close" onclick="closeModal('modal-album')">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="albumContainer" class="album-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-result" class="modal-backdrop">
+    <div class="modal-box">
+      <div id="resultHeader" class="modal-header">Room Tidy!</div>
+      <div class="modal-body">
+        <div id="resultEmoji" style="font-size:56px;margin-bottom:8px;">🎉</div>
+        <p id="resultText" class="modal-text">Great job organizing everything!</p>
+        <button id="resultBtn" class="btn-3d btn-teal" style="width:100%;height:52px;font-size:20px" onclick="onResultAction()">Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- AUDIO ENGINE (Web Audio API) ----------
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, type = 'sine', dur = 0.11, vol = 0.12) {
+      if (!state.sfx) return;
+      try {
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    const SFX = {
+      tap: () => playTone(520, 'triangle', 0.08, 0.1),
+      match: () => { playTone(587, 'sine', 0.1, 0.12); setTimeout(() => playTone(880, 'sine', 0.14, 0.12), 70); },
+      tray: () => playTone(310, 'triangle', 0.12, 0.1),
+      binDone: () => { playTone(523, 'triangle', 0.12, 0.13); setTimeout(() => playTone(659, 'triangle', 0.12, 0.13), 90); setTimeout(() => playTone(1046, 'triangle', 0.22, 0.14), 180); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.14), i * 100)); },
+      fail: () => { playTone(240, 'sawtooth', 0.2, 0.1); setTimeout(() => playTone(180, 'sawtooth', 0.28, 0.1), 150); }
+    };
+
+    // ---------- LEVELS DATA ----------
+    const LEVELS = [
+      {
+        id: 1,
+        name: "School Cafeteria",
+        icon: "🏫",
+        bgTint: "#f2e1be",
+        floorA: "#ebd19f",
+        floorB: "#e3c58e",
+        categories: [
+          { key: "utensils", label: "Utensils", icon: "🍱🥣🥢", items: ["🥢", "🥣", "🥄", "🍽️", "🍱", "🍴", "🥤"] },
+          { key: "peels", label: "Fruit Peels", icon: "🍌🍉🍊", items: ["🍌", "🍉", "🍊", "🍎", "🍍"] },
+          { key: "veggies", label: "Veggies", icon: "🎃🥕🥬", items: ["🎃", "🥕", "🥬", "🍆", "🥦", "🌽"] }
+        ],
+        decoItems: ["🧥", "🧴", "🧻", "📦", "🧂", "🥫", "🧃"]
+      },
+      {
+        id: 2,
+        name: "Cozy Bedroom",
+        icon: "🛏️",
+        bgTint: "#e9dff2",
+        floorA: "#dccfe8",
+        floorB: "#d0bee0",
+        categories: [
+          { key: "clothes", label: "Clothes", icon: "👕👖🧦", items: ["👕", "👖", "🧦", "🧥", "🧢", "🧣"] },
+          { key: "toys", label: "Toys", icon: "🧸🚗🎮", items: ["🧸", "🚗", "🎮", "⚽", "🎲", "🪀"] },
+          { key: "books", label: "Study", icon: "📚✏️📓", items: ["📚", "✏️", "📓", "📏", "✂️"] }
+        ],
+        decoItems: ["☕", "🪴", "💡", "⏰", "🧴", "🎧"]
+      },
+      {
+        id: 3,
+        name: "Sunny Kitchen",
+        icon: "🍳",
+        bgTint: "#dff2eb",
+        floorA: "#cce8dd",
+        floorB: "#b7dbd0",
+        categories: [
+          { key: "cook", label: "Cookware", icon: "🍳🍲🔪", items: ["🍳", "🍲", "🔪", "🥄", "🫖", "🥣"] },
+          { key: "snacks", label: "Snacks", icon: "🍩🍪🍕", items: ["🍩", "🍪", "🍕", "🥪", "🧁", "🥐"] },
+          { key: "drinks", label: "Drinks", icon: "🥛🧃☕", items: ["🥛", "🧃", "☕", "🍵", "🥤"] }
+        ],
+        decoItems: ["🧻", "🧂", "🍋", "🧅", "🧄", "🫙"]
+      }
+    ];
+
+    // ---------- STATE & STORAGE ----------
+    const SAVE_KEY = "tidy_house_save_v1";
+    let state = {
+      currentLevel: 0,
+      completed: [],
+      lives: 5,
+      nextLifeAt: 0,
+      sfx: true,
+      vibe: true
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      if (saved) state = { ...state, ...saved };
+    } catch (e) {}
+
+    function saveState() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function updateLivesUI() {
+      const now = Date.now();
+      while (state.lives < 5 && state.nextLifeAt && now >= state.nextLifeAt) {
+        state.lives++;
+        state.nextLifeAt += 5 * 60 * 1000;
+      }
+      if (state.lives >= 5) state.nextLifeAt = 0;
+      document.getElementById("homeLivesText").textContent = state.lives;
+      if (state.lives >= 5) {
+        document.getElementById("homeLivesTimer").textContent = "FULL";
+      } else {
+        const rem = Math.max(0, Math.ceil((state.nextLifeAt - now) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        document.getElementById("homeLivesTimer").textContent = `${m}:${s}`;
+      }
+      document.getElementById("homeLevelLabel").textContent = `Level ${state.currentLevel + 1}`;
+      document.getElementById("albumDot").style.display = state.completed.length > 0 ? "block" : "none";
+      saveState();
+    }
+    setInterval(updateLivesUI, 1000);
+
+    function addLife() {
+      SFX.tap();
+      if (state.lives < 5) {
+        state.lives++;
+        updateLivesUI();
+      }
+    }
+
+    // ---------- NAVIGATION & MODALS ----------
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      updateLivesUI();
+    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function openSettings(inGame = false) {
+      SFX.tap();
+      document.getElementById("gameOnlySettings").style.display = inGame ? "flex" : "none";
+      document.getElementById("toggleSfx").textContent = state.sfx ? "ON" : "OFF";
+      document.getElementById("toggleSfx").classList.toggle("on", state.sfx);
+      document.getElementById("toggleVibe").textContent = state.vibe ? "ON" : "OFF";
+      document.getElementById("toggleVibe").classList.toggle("on", state.vibe);
+      openModal("modal-settings");
+    }
+    function toggleSfx() { state.sfx = !state.sfx; saveState(); openSettings(document.getElementById("gameOnlySettings").style.display === "flex"); }
+    function toggleVibe() { state.vibe = !state.vibe; saveState(); openSettings(document.getElementById("gameOnlySettings").style.display === "flex"); }
+
+    function openLevelList() {
+      SFX.tap();
+      const box = document.getElementById("levelListContainer");
+      box.innerHTML = "";
+      LEVELS.forEach((lv, idx) => {
+        const done = state.completed.includes(lv.id);
+        const row = document.createElement("div");
+        row.className = "level-item";
+        row.innerHTML = `<span>${lv.icon} Level ${lv.id}: ${lv.name}</span><span>${done ? "✅" : "▶️"}</span>`;
+        row.onclick = () => {
+          state.currentLevel = idx;
+          saveState();
+          closeModal("modal-levels");
+          startCurrentLevel();
+        };
+        box.appendChild(row);
+      });
+      openModal("modal-levels");
+    }
+
+    function openAlbum() {
+      SFX.tap();
+      const box = document.getElementById("albumContainer");
+      box.innerHTML = "";
+      LEVELS.forEach(lv => {
+        const done = state.completed.includes(lv.id);
+        const card = document.createElement("div");
+        card.className = "album-card";
+        card.innerHTML = `<div style="font-size:36px">${done ? lv.icon : "🔒"}</div><div style="margin-top:6px">${done ? lv.name : "Locked"}</div>`;
+        box.appendChild(card);
+      });
+      openModal("modal-album");
+    }
+
+    // ---------- GAMEPLAY ENGINE ----------
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const WORLD_W = 860;
+    const WORLD_H = 1040;
+
+    let camera = { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 0.72 };
+    let isDragging = false, dragMoved = false, lastPt = { x: 0, y: 0 };
+
+    let levelObj = null;
+    let sceneItems = [];
+    let bins = [];
+    let thirdBinUnlocked = false;
+    let traySlots = 5; // max 7
+    let trayItems = [];
+    let lastResultWin = false;
+
+    function startCurrentLevel() {
+      SFX.tap();
+      loadLevel(state.currentLevel);
+      showScreen("screen-game");
+      resizeCanvas();
+      renderHUD();
+      draw();
+    }
+
+    function restartLevel() {
+      loadLevel(state.currentLevel);
+      renderHUD();
+      draw();
+    }
+
+    function loadLevel(idx) {
+      levelObj = LEVELS[idx % LEVELS.length];
+      document.getElementById("roomTitle").textContent = levelObj.name;
+      thirdBinUnlocked = false;
+      traySlots = 5;
+      trayItems = [];
+
+      bins = levelObj.categories.map((cat, i) => ({
+        key: cat.key,
+        label: cat.label,
+        icon: cat.icon,
+        total: cat.items.length,
+        got: 0,
+        unlocked: i < 2
+      }));
+
+      sceneItems = [];
+      let idCounter = 1;
+
+      // Spawn category items across tables/chairs
+      const anchors = [
+        { x: 260, y: 260 }, { x: 560, y: 240 }, { x: 340, y: 460 },
+        { x: 610, y: 490 }, { x: 240, y: 690 }, { x: 520, y: 740 }, { x: 430, y: 580 }
+      ];
+
+      levelObj.categories.forEach(cat => {
+        cat.items.forEach(emoji => {
+          const a = anchors[Math.floor(Math.random() * anchors.length)];
+          sceneItems.push({
+            id: idCounter++,
+            emoji,
+            catKey: cat.key,
+            x: a.x + (Math.random() - 0.5) * 200,
+            y: a.y + (Math.random() - 0.5) * 180,
+            rot: (Math.random() - 0.5) * 0.6,
+            size: 56
+          });
+        });
+      });
+
+      // Spawn non-target deco items for authentic cluttered look
+      levelObj.decoItems.forEach(emoji => {
+        const a = anchors[Math.floor(Math.random() * anchors.length)];
+        sceneItems.push({
+          id: idCounter++,
+          emoji,
+          catKey: "deco",
+          x: a.x + (Math.random() - 0.5) * 220,
+          y: a.y + (Math.random() - 0.5) * 200,
+          rot: (Math.random() - 0.5) * 0.8,
+          size: 52
+        });
+      });
+
+      camera.x = WORLD_W / 2;
+      camera.y = WORLD_H / 2 - 40;
+      camera.zoom = Math.max(0.58, Math.min(0.85, window.innerWidth / 640));
+    }
+
+    function renderHUD() {
+      const binsRow = document.getElementById("binsRow");
+      binsRow.innerHTML = "";
+      bins.forEach((b, idx) => {
+        const el = document.createElement("div");
+        if (!b.unlocked) {
+          el.className = "bin-card locked";
+          el.innerHTML = `<div style="font-size:12px;font-weight:900;line-height:1.15">Unlock with<br>Ad</div><div class="ad-badge">▶</div>`;
+          el.onclick = () => unlockThirdBin();
+        } else {
+          const done = b.got >= b.total;
+          el.className = "bin-card" + (done ? " complete" : "");
+          el.id = `bin-el-${b.key}`;
+          el.innerHTML = `
+            <div class="bin-icons">${b.icon}</div>
+            ${!done ? `<button class="bin-fill-btn" onclick="event.stopPropagation(); autoFillBin('${b.key}')">Fill +</button>` : ""}
+            <div class="bin-name">${b.label}</div>
+            <div class="bin-count">${b.got}/${b.total}</div>
+          `;
+        }
+        binsRow.appendChild(el);
+      });
+
+      const trayWrap = document.getElementById("trayWrap");
+      trayWrap.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const slot = document.createElement("div");
+        if (i >= traySlots) {
+          slot.className = "tray-slot locked";
+          slot.innerHTML = "▶";
+          slot.onclick = () => unlockTraySlot();
+        } else {
+          slot.className = "tray-slot";
+          slot.id = `tray-el-${i}`;
+          slot.textContent = trayItems[i] ? trayItems[i].emoji : "";
+        }
+        trayWrap.appendChild(slot);
+      }
+    }
+
+    function unlockThirdBin() {
+      SFX.binDone();
+      thirdBinUnlocked = true;
+      bins[2].unlocked = true;
+      drainTrayIntoBin(bins[2]);
+      renderHUD();
+      checkWinLose();
+    }
+
+    function unlockTraySlot() {
+      if (traySlots < 7) {
+        SFX.match();
+        traySlots++;
+        renderHUD();
+      }
+    }
+
+    function drainTrayIntoBin(bin) {
+      for (let i = trayItems.length - 1; i >= 0; i--) {
+        if (trayItems[i].catKey === bin.key && bin.got < bin.total) {
+          trayItems.splice(i, 1);
+          bin.got++;
+        }
+      }
+    }
+
+    function autoFillBin(catKey) {
+      const bin = bins.find(b => b.key === catKey);
+      if (!bin || bin.got >= bin.total) return;
+
+      // First check tray
+      const tIdx = trayItems.findIndex(it => it.catKey === catKey);
+      if (tIdx !== -1) {
+        trayItems.splice(tIdx, 1);
+        bin.got++;
+        SFX.match();
+        if (bin.got >= bin.total) SFX.binDone();
+        renderHUD();
+        checkWinLose();
+        return;
+      }
+
+      // Else pick from scene
+      const sIdx = sceneItems.findIndex(it => it.catKey === catKey);
+      if (sIdx !== -1) {
+        const item = sceneItems.splice(sIdx, 1)[0];
+        const scr = worldToScreen(item.x, item.y);
+        animateFly(item.emoji, scr.x, scr.y, `bin-el-${catKey}`, () => {
+          bin.got++;
+          if (bin.got >= bin.total) SFX.binDone(); else SFX.match();
+          renderHUD();
+          checkWinLose();
+        });
+        draw();
+      }
+    }
+
+    function animateFly(emoji, startX, startY, targetId, doneCb) {
+      const target = document.getElementById(targetId);
+      const clone = document.createElement("div");
+      clone.className = "fly-item";
+      clone.textContent = emoji;
+      const rect = canvas.getBoundingClientRect();
+      clone.style.left = `${rect.left + startX}px`;
+      clone.style.top = `${rect.top + startY}px`;
+      document.body.appendChild(clone);
+
+      const tRect = target ? target.getBoundingClientRect() : { left: window.innerWidth / 2, top: 80, width: 0, height: 0 };
+      requestAnimationFrame(() => {
+        clone.style.left = `${tRect.left + tRect.width / 2}px`;
+        clone.style.top = `${tRect.top + tRect.height / 2}px`;
+        clone.style.transform = "translate(-50%, -50%) scale(0.6)";
+      });
+      setTimeout(() => {
+        clone.remove();
+        if (doneCb) doneCb();
+      }, 420);
+    }
+
+    function checkWinLose() {
+      const allDone = bins.every(b => b.unlocked && b.got >= b.total);
+      if (allDone) {
+        SFX.win();
+        lastResultWin = true;
+        if (!state.completed.includes(levelObj.id)) state.completed.push(levelObj.id);
+        saveState();
+        document.getElementById("resultHeader").textContent = "Room Tidy!";
+        document.getElementById("resultEmoji").textContent = "🎉";
+        document.getElementById("resultText").textContent = `${levelObj.name} is spotless!`;
+        document.getElementById("resultBtn").textContent = "Next Level";
+        openModal("modal-result");
+        return;
+      }
+
+      if (trayItems.length >= traySlots) {
+        SFX.fail();
+        lastResultWin = false;
+        if (state.lives > 0) {
+          state.lives--;
+          if (!state.nextLifeAt) state.nextLifeAt = Date.now() + 5 * 60 * 1000;
+        }
+        updateLivesUI();
+        document.getElementById("resultHeader").textContent = "Tray Full!";
+        document.getElementById("resultEmoji").textContent = "😅";
+        document.getElementById("resultText").textContent = "No space left in the holding tray. Try again!";
+        document.getElementById("resultBtn").textContent = "Retry Level";
+        openModal("modal-result");
+      }
+    }
+
+    function onResultAction() {
+      closeModal("modal-result");
+      if (lastResultWin) {
+        state.currentLevel = (state.currentLevel + 1) % LEVELS.length;
+        saveState();
+      }
+      startCurrentLevel();
+    }
+
+    // ---------- CANVAS RENDERING ----------
+    function resizeCanvas() {
+      const stage = document.getElementById("canvasStage");
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = stage.clientWidth * dpr;
+      canvas.height = stage.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function worldToScreen(wx, wy) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (wx - camera.x) * camera.zoom + rect.width / 2,
+        y: (wy - camera.y) * camera.zoom + rect.height / 2
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (sx - rect.width / 2) / camera.zoom + camera.x,
+        y: (sy - rect.height / 2) / camera.zoom + camera.y
+      };
+    }
+
+    function drawTable(x, y, w, h) {
+      // Chairs (peach-orange comic look)
+      const chairs = [
+        [x + 40, y - 48], [x + w - 95, y - 48],
+        [x + 40, y + h - 4], [x + w - 95, y + h - 4]
+      ];
+      chairs.forEach(([cx, cy]) => {
+        ctx.fillStyle = "#f29d5e";
+        ctx.strokeStyle = "#3c2a1e";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, 56, 52, 12);
+        ctx.fill();
+        ctx.stroke();
+      });
+      // Shadow
+      ctx.fillStyle = "rgba(60,42,30,0.16)";
+      ctx.beginPath();
+      ctx.roundRect(x + 8, y + 14, w, h, 18);
+      ctx.fill();
+      // Tabletop
+      ctx.fillStyle = "#eceff1";
+      ctx.strokeStyle = "#3c2a1e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 18);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !levelObj) return;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      ctx.save();
+      ctx.translate(rect.width / 2, rect.height / 2);
+      ctx.scale(camera.zoom, camera.zoom);
+      ctx.translate(-camera.x, -camera.y);
+
+      // Isometric Floor Tiles
+      const tile = 80;
+      for (let gx = 0; gx < WORLD_W; gx += tile) {
+        for (let gy = 0; gy < WORLD_H; gy += tile) {
+          ctx.fillStyle = ((gx / tile + gy / tile) % 2 === 0) ? levelObj.floorA : levelObj.floorB;
+          ctx.fillRect(gx, gy, tile, tile);
+        }
+      }
+
+      // Room border
+      ctx.strokeStyle = "#c9a677";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+
+      // Furniture Layout (Tables matching School Cafeteria vibe)
+      drawTable(110, 170, 290, 160);
+      drawTable(460, 160, 290, 160);
+      drawTable(180, 420, 310, 160);
+      drawTable(530, 450, 260, 150);
+      drawTable(120, 680, 300, 160);
+      drawTable(470, 700, 280, 160);
+
+      // Draw Cluttered Items (layered)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      sceneItems.forEach(item => {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.rot);
+        //
