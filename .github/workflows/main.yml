@@ -27,9 +27,10 @@ jobs:
       - name: Prepare www folder
         run: |
           mkdir -p www
-          if [ -f "index.html" ]; then
+          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
             cp index.html www/index.html
           fi
+          ls -la www
 
       - name: Install dependencies
         run: npm install
@@ -37,7 +38,9 @@ jobs:
       - name: Add Android platform
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android
+            mkdir -p android/app/src/main/assets
+            echo "[]" > android/app/src/main/assets/capacitor.plugins.json
+            npx cap add android || true
           fi
 
       - name: Sync Capacitor
