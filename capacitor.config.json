@@ -1,0 +1,9 @@
+{
+  "appId": "com.tidyhouse.game",
+  "appName": "Tidy House",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
